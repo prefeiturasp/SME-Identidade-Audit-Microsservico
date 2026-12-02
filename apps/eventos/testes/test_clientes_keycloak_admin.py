@@ -78,8 +78,8 @@ def _configura_keycloak(settings: Any) -> None:
     """Define as configurações de acesso ao Keycloak nos testes."""
     settings.KEYCLOAK_URL_SERVIDOR = "https://keycloak.exemplo/"
     settings.KEYCLOAK_REALM = "COTIC"
-    settings.KEYCLOAK_CLIENT_ID = "identidade-auditoria"
-    settings.KEYCLOAK_CLIENT_SECRET = "segredo"
+    settings.KEYCLOAK_AUDITORIA_CLIENT_ID = "auditoria-m2m-teste"
+    settings.KEYCLOAK_AUDITORIA_CLIENT_SECRET = "segredo"
     settings.KEYCLOAK_VERIFICAR_SSL = True
     settings.KEYCLOAK_TIMEOUT = 30.0
     settings.AUDITORIA_LIMITE_CONSULTA = 500
@@ -93,13 +93,17 @@ class TestObterTokenAcesso:
         """Deve autenticar por client credentials e devolver o token."""
         with patch(
             _POST,
-            return_value=_resposta(200, {"access_token": "token-abc"}, "POST"),
+            return_value=_resposta(
+                200, {"access_token": "token-abc"}, "POST"
+            ),
         ) as post:
             assert obter_token_acesso() == "token-abc"
 
         enviado = post.call_args.kwargs["data"]
+
         assert enviado["grant_type"] == "client_credentials"
-        assert enviado["client_id"] == "identidade-auditoria"
+        assert enviado["client_id"] == "auditoria-m2m-teste"
+        assert enviado["client_secret"] == "segredo"
 
     def test_falha_quando_a_autenticacao_e_recusada(self) -> None:
         """Deve sinalizar recusa da credencial."""
