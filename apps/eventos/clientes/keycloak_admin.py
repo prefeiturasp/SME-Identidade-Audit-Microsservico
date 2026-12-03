@@ -41,13 +41,17 @@ def _url_base() -> str:
 
 
 def obter_token_acesso() -> str:
-    """Autentica a service account e devolve o token de acesso.
+    """Autentica a Service Account da Auditoria no Keycloak.
+
+    Utiliza o fluxo client_credentials no realm configurado,
+    com permissões de leitura de eventos e dados de usuários.
 
     Returns:
-        O ``access_token`` a usar nas chamadas à Admin API.
+        Token de acesso utilizado nas consultas à Admin REST API.
 
     Raises:
-        KeycloakAdminError: Se a autenticação não for concluída.
+        KeycloakAdminError: Se a autenticação não for concluída
+            ou a resposta não contiver o token de acesso.
     """
     url = (
         f"{_url_base()}/realms/{settings.KEYCLOAK_REALM}"
@@ -59,8 +63,8 @@ def obter_token_acesso() -> str:
             url,
             data={
                 "grant_type": "client_credentials",
-                "client_id": settings.KEYCLOAK_CLIENT_ID,
-                "client_secret": settings.KEYCLOAK_CLIENT_SECRET,
+                "client_id": settings.KEYCLOAK_AUDITORIA_CLIENT_ID,
+                "client_secret": settings.KEYCLOAK_AUDITORIA_CLIENT_SECRET,
             },
             timeout=settings.KEYCLOAK_TIMEOUT,
             verify=settings.KEYCLOAK_VERIFICAR_SSL,
