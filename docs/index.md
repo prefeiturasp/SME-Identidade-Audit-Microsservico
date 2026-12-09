@@ -9,6 +9,7 @@ O microsserviço lê os eventos diretamente da Admin REST API do Keycloak, que �
 :caption: Conteúdo
 
 eventos
+autenticacao_keycloak
 auditoria
 api
 ```
