@@ -105,6 +105,8 @@ REST_FRAMEWORK = {
     ],
 }
 
+SPECTACULAR_SETTINGS = {"VERSION": "1.0.0"}
+
 # Autenticação de serviço a serviço (mesmo padrão do ETL, do Gateway e
 # do Token-MS): header configurável comparado a uma chave fixa.
 API_KEY = os.getenv("API_KEY", "")
