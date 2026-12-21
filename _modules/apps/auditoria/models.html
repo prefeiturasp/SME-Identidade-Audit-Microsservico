@@ -13,7 +13,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=2346ddef"></script>
+      <script src="../../../_static/documentation_options.js?v=c0c8e3fa"></script>
       <script src="../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../../../_static/translations.js?v=71a39b36"></script>
@@ -44,6 +44,7 @@
               <p class="caption" role="heading"><span class="caption-text">Conteúdo</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../eventos.html">Captura de eventos</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../autenticacao_keycloak.html">Autenticação no Keycloak</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../auditoria.html">Persistência de auditoria</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../api.html">Referência de código</a></li>
 </ul>
@@ -185,6 +186,94 @@
     <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Retorna o realm, canal e a posição atual do marcador."""</span>
         <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">realm</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">canal</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">ultimo_timestamp</span><span class="si">}</span><span class="s2">"</span></div>
+
+
+
+<div class="viewcode-block" id="IdentificadorUsuarioAuditoria">
+<a class="viewcode-back" href="../../../api.html#apps.auditoria.models.IdentificadorUsuarioAuditoria">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">IdentificadorUsuarioAuditoria</span><span class="p">(</span><span class="n">models</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Relaciona identificadores históricos de um usuário ao seu usuario_id.</span>
+
+<span class="sd">    E-mail, CPF e RF são identificadores mutáveis e servem apenas como</span>
+<span class="sd">    caminhos alternativos para encontrar o usuario_id.</span>
+
+<span class="sd">    Os registros são históricos: quando um identificador muda, o valor</span>
+<span class="sd">    anterior não é alterado nem removido. Um novo registro é criado</span>
+<span class="sd">    apontando para o mesmo usuario_id.</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="IdentificadorUsuarioAuditoria.Tipo">
+<a class="viewcode-back" href="../../../api.html#apps.auditoria.models.IdentificadorUsuarioAuditoria.Tipo">[documentos]</a>
+    <span class="k">class</span><span class="w"> </span><span class="nc">Tipo</span><span class="p">(</span><span class="n">models</span><span class="o">.</span><span class="n">TextChoices</span><span class="p">):</span>
+        <span class="n">EMAIL</span> <span class="o">=</span> <span class="s2">"EMAIL"</span><span class="p">,</span> <span class="s2">"E-mail"</span>
+        <span class="n">CPF</span> <span class="o">=</span> <span class="s2">"CPF"</span><span class="p">,</span> <span class="s2">"CPF"</span>
+        <span class="n">RF</span> <span class="o">=</span> <span class="s2">"RF"</span><span class="p">,</span> <span class="s2">"RF"</span></div>
+
+
+    <span class="nb">id</span> <span class="o">=</span> <span class="n">models</span><span class="o">.</span><span class="n">UUIDField</span><span class="p">(</span>
+        <span class="n">primary_key</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">default</span><span class="o">=</span><span class="n">uuid</span><span class="o">.</span><span class="n">uuid4</span><span class="p">,</span>
+        <span class="n">editable</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="n">usuario_id</span> <span class="o">=</span> <span class="n">models</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span>
+        <span class="n">max_length</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span>
+        <span class="n">db_index</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="n">realm</span> <span class="o">=</span> <span class="n">models</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span>
+        <span class="n">max_length</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="n">tipo</span> <span class="o">=</span> <span class="n">models</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span>
+        <span class="n">max_length</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+        <span class="n">choices</span><span class="o">=</span><span class="n">Tipo</span><span class="o">.</span><span class="n">choices</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="n">valor</span> <span class="o">=</span> <span class="n">models</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span>
+        <span class="n">max_length</span><span class="o">=</span><span class="mi">255</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="n">criado_em</span> <span class="o">=</span> <span class="n">models</span><span class="o">.</span><span class="n">DateTimeField</span><span class="p">(</span>
+        <span class="n">auto_now_add</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="k">class</span><span class="w"> </span><span class="nc">Meta</span><span class="p">:</span>
+        <span class="n">verbose_name</span> <span class="o">=</span> <span class="s2">"Identificador de usuário de auditoria"</span>
+        <span class="n">verbose_name_plural</span> <span class="o">=</span> <span class="s2">"Identificadores de usuários de auditoria"</span>
+
+        <span class="n">constraints</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="n">models</span><span class="o">.</span><span class="n">UniqueConstraint</span><span class="p">(</span>
+                <span class="n">fields</span><span class="o">=</span><span class="p">[</span>
+                    <span class="s2">"realm"</span><span class="p">,</span>
+                    <span class="s2">"usuario_id"</span><span class="p">,</span>
+                    <span class="s2">"tipo"</span><span class="p">,</span>
+                    <span class="s2">"valor"</span><span class="p">,</span>
+                <span class="p">],</span>
+                <span class="n">name</span><span class="o">=</span><span class="s2">"uniq_identificador_usuario_auditoria"</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="p">]</span>
+
+        <span class="n">indexes</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="n">models</span><span class="o">.</span><span class="n">Index</span><span class="p">(</span>
+                <span class="n">fields</span><span class="o">=</span><span class="p">[</span>
+                    <span class="s2">"realm"</span><span class="p">,</span>
+                    <span class="s2">"tipo"</span><span class="p">,</span>
+                    <span class="s2">"valor"</span><span class="p">,</span>
+                <span class="p">],</span>
+                <span class="n">name</span><span class="o">=</span><span class="s2">"idx_ident_auditoria_busca"</span><span class="p">,</span>
+            <span class="p">),</span>
+            <span class="n">models</span><span class="o">.</span><span class="n">Index</span><span class="p">(</span>
+                <span class="n">fields</span><span class="o">=</span><span class="p">[</span>
+                    <span class="s2">"realm"</span><span class="p">,</span>
+                    <span class="s2">"usuario_id"</span><span class="p">,</span>
+                <span class="p">],</span>
+                <span class="n">name</span><span class="o">=</span><span class="s2">"idx_ident_auditoria_usuario"</span><span class="p">,</span>
+            <span class="p">),</span>
+        <span class="p">]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">tipo</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">valor</span><span class="si">}</span><span class="s2"> -&gt; </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">usuario_id</span><span class="si">}</span><span class="s2">"</span></div>
 
 </pre></div>
 

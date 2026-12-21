@@ -14,7 +14,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=2346ddef"></script>
+      <script src="_static/documentation_options.js?v=c0c8e3fa"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="_static/translations.js?v=71a39b36"></script>
@@ -46,6 +46,7 @@
               <p class="caption" role="heading"><span class="caption-text">Conteúdo</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="eventos.html">Captura de eventos</a></li>
+<li class="toctree-l1"><a class="reference internal" href="autenticacao_keycloak.html">Autenticação no Keycloak</a></li>
 <li class="toctree-l1"><a class="reference internal" href="auditoria.html">Persistência de auditoria</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Referência de código</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#module-apps.core.api.views">Core</a><ul>
@@ -75,16 +76,24 @@
 <li class="toctree-l4"><a class="reference internal" href="#apps.eventos.api.views.GatilhoPollView.post"><code class="docutils literal notranslate"><span class="pre">GatilhoPollView.post()</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l3"><a class="reference internal" href="#apps.eventos.api.views.GatilhoPollAdminView"><code class="docutils literal notranslate"><span class="pre">GatilhoPollAdminView</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#apps.eventos.api.views.GatilhoPollAdminView.authentication_classes"><code class="docutils literal notranslate"><span class="pre">GatilhoPollAdminView.authentication_classes</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#apps.eventos.api.views.GatilhoPollAdminView.post"><code class="docutils literal notranslate"><span class="pre">GatilhoPollAdminView.post()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="#apps.eventos.api.serializers.GatilhoPollRequestSerializer"><code class="docutils literal notranslate"><span class="pre">GatilhoPollRequestSerializer</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#apps.eventos.api.serializers.GatilhoPollResponseSerializer"><code class="docutils literal notranslate"><span class="pre">GatilhoPollResponseSerializer</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#apps.eventos.api.serializers.GatilhoPollAdminRequestSerializer"><code class="docutils literal notranslate"><span class="pre">GatilhoPollAdminRequestSerializer</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#apps.eventos.clientes.keycloak_admin.KeycloakAdminError"><code class="docutils literal notranslate"><span class="pre">KeycloakAdminError</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#apps.eventos.clientes.keycloak_admin.obter_token_acesso"><code class="docutils literal notranslate"><span class="pre">obter_token_acesso()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#apps.eventos.clientes.keycloak_admin.consultar_eventos"><code class="docutils literal notranslate"><span class="pre">consultar_eventos()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#apps.eventos.clientes.keycloak_admin.consultar_admin_events"><code class="docutils literal notranslate"><span class="pre">consultar_admin_events()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#apps.eventos.clientes.keycloak_admin.consultar_usuario"><code class="docutils literal notranslate"><span class="pre">consultar_usuario()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#apps.eventos.normalizacao.calcular_evento_id_origem"><code class="docutils literal notranslate"><span class="pre">calcular_evento_id_origem()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#apps.eventos.normalizacao.normalizar_evento"><code class="docutils literal notranslate"><span class="pre">normalizar_evento()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#apps.eventos.normalizacao.calcular_admin_event_id_origem"><code class="docutils literal notranslate"><span class="pre">calcular_admin_event_id_origem()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#apps.eventos.normalizacao.normalizar_admin_event"><code class="docutils literal notranslate"><span class="pre">normalizar_admin_event()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#apps.eventos.normalizacao.extrair_identificadores_usuario"><code class="docutils literal notranslate"><span class="pre">extrair_identificadores_usuario()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#apps.eventos.servicos.obter_checkpoint"><code class="docutils literal notranslate"><span class="pre">obter_checkpoint()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#apps.eventos.servicos.capturar_eventos"><code class="docutils literal notranslate"><span class="pre">capturar_eventos()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#apps.eventos.servicos.capturar_admin_events"><code class="docutils literal notranslate"><span class="pre">capturar_admin_events()</span></code></a></li>
@@ -126,6 +135,23 @@
 <li class="toctree-l4"><a class="reference internal" href="#apps.auditoria.models.CheckpointCaptura.objects"><code class="docutils literal notranslate"><span class="pre">CheckpointCaptura.objects</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l3"><a class="reference internal" href="#apps.auditoria.models.IdentificadorUsuarioAuditoria"><code class="docutils literal notranslate"><span class="pre">IdentificadorUsuarioAuditoria</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#apps.auditoria.models.IdentificadorUsuarioAuditoria.Tipo"><code class="docutils literal notranslate"><span class="pre">IdentificadorUsuarioAuditoria.Tipo</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#apps.auditoria.models.IdentificadorUsuarioAuditoria.id"><code class="docutils literal notranslate"><span class="pre">IdentificadorUsuarioAuditoria.id</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#apps.auditoria.models.IdentificadorUsuarioAuditoria.usuario_id"><code class="docutils literal notranslate"><span class="pre">IdentificadorUsuarioAuditoria.usuario_id</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#apps.auditoria.models.IdentificadorUsuarioAuditoria.realm"><code class="docutils literal notranslate"><span class="pre">IdentificadorUsuarioAuditoria.realm</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#apps.auditoria.models.IdentificadorUsuarioAuditoria.tipo"><code class="docutils literal notranslate"><span class="pre">IdentificadorUsuarioAuditoria.tipo</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#apps.auditoria.models.IdentificadorUsuarioAuditoria.valor"><code class="docutils literal notranslate"><span class="pre">IdentificadorUsuarioAuditoria.valor</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#apps.auditoria.models.IdentificadorUsuarioAuditoria.criado_em"><code class="docutils literal notranslate"><span class="pre">IdentificadorUsuarioAuditoria.criado_em</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#apps.auditoria.models.IdentificadorUsuarioAuditoria.DoesNotExist"><code class="docutils literal notranslate"><span class="pre">IdentificadorUsuarioAuditoria.DoesNotExist</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#apps.auditoria.models.IdentificadorUsuarioAuditoria.MultipleObjectsReturned"><code class="docutils literal notranslate"><span class="pre">IdentificadorUsuarioAuditoria.MultipleObjectsReturned</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#apps.auditoria.models.IdentificadorUsuarioAuditoria.get_next_by_criado_em"><code class="docutils literal notranslate"><span class="pre">IdentificadorUsuarioAuditoria.get_next_by_criado_em()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#apps.auditoria.models.IdentificadorUsuarioAuditoria.get_previous_by_criado_em"><code class="docutils literal notranslate"><span class="pre">IdentificadorUsuarioAuditoria.get_previous_by_criado_em()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#apps.auditoria.models.IdentificadorUsuarioAuditoria.get_tipo_display"><code class="docutils literal notranslate"><span class="pre">IdentificadorUsuarioAuditoria.get_tipo_display()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#apps.auditoria.models.IdentificadorUsuarioAuditoria.objects"><code class="docutils literal notranslate"><span class="pre">IdentificadorUsuarioAuditoria.objects</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#apps.auditoria.servicos.registrar_identificadores_usuario"><code class="docutils literal notranslate"><span class="pre">registrar_identificadores_usuario()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#apps.auditoria.servicos.persistir_lote"><code class="docutils literal notranslate"><span class="pre">persistir_lote()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#apps.auditoria.servicos.consultar_eventos"><code class="docutils literal notranslate"><span class="pre">consultar_eventos()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#apps.auditoria.servicos.expurgar_eventos_antigos"><code class="docutils literal notranslate"><span class="pre">expurgar_eventos_antigos()</span></code></a></li>
@@ -340,6 +366,31 @@ a atividade depois.</p>
 
 </dd></dl>
 
+<dl class="py class">
+<dt class="sig sig-object py" id="apps.eventos.api.views.GatilhoPollAdminView">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">apps.eventos.api.views.</span></span><span class="sig-name descname"><span class="pre">GatilhoPollAdminView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/eventos/api/views.html#GatilhoPollAdminView"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.eventos.api.views.GatilhoPollAdminView" title="Link para esta definição"></a></dt>
+<dd><p>Base: <code class="xref py py-class docutils literal notranslate"><span class="pre">APIView</span></code></p>
+<p>Solicita a consulta antecipada dos Admin Events do realm.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="apps.eventos.api.views.GatilhoPollAdminView.authentication_classes">
+<span class="sig-name descname"><span class="pre">authentication_classes</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">[&lt;class</span> <span class="pre">'apps.autenticacao.api_key.AutenticacaoApiKey'&gt;]</span></em><a class="headerlink" href="#apps.eventos.api.views.GatilhoPollAdminView.authentication_classes" title="Link para esta definição"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="apps.eventos.api.views.GatilhoPollAdminView.post">
+<span class="sig-name descname"><span class="pre">post</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">request</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/eventos/api/views.html#GatilhoPollAdminView.post"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.eventos.api.views.GatilhoPollAdminView.post" title="Link para esta definição"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>request</strong> (<em>Request</em>)</p>
+</dd>
+<dt class="field-even">Tipo de retorno<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Response</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
 <p id="module-apps.eventos.api.serializers">Serializers de entrada e saída do aviso de atividade.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="apps.eventos.api.serializers.GatilhoPollRequestSerializer">
@@ -360,6 +411,13 @@ atividade correspondente.</p>
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">apps.eventos.api.serializers.</span></span><span class="sig-name descname"><span class="pre">GatilhoPollResponseSerializer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/eventos/api/serializers.html#GatilhoPollResponseSerializer"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.eventos.api.serializers.GatilhoPollResponseSerializer" title="Link para esta definição"></a></dt>
 <dd><p>Base: <code class="xref py py-class docutils literal notranslate"><span class="pre">Serializer</span></code></p>
 <p>Representa a confirmação de que o aviso foi aceito.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="apps.eventos.api.serializers.GatilhoPollAdminRequestSerializer">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">apps.eventos.api.serializers.</span></span><span class="sig-name descname"><span class="pre">GatilhoPollAdminRequestSerializer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/eventos/api/serializers.html#GatilhoPollAdminRequestSerializer"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.eventos.api.serializers.GatilhoPollAdminRequestSerializer" title="Link para esta definição"></a></dt>
+<dd><p>Base: <code class="xref py py-class docutils literal notranslate"><span class="pre">Serializer</span></code></p>
+<p>Solicita a consulta antecipada dos Admin Events de um realm.</p>
 </dd></dl>
 
 <p id="module-apps.eventos.clientes.keycloak_admin">Cliente de leitura de eventos na Admin REST API do Keycloak.</p>
@@ -392,13 +450,16 @@ permissão de leitura de eventos (role <code class="docutils literal notranslate
 <dl class="py function">
 <dt class="sig sig-object py" id="apps.eventos.clientes.keycloak_admin.obter_token_acesso">
 <span class="sig-prename descclassname"><span class="pre">apps.eventos.clientes.keycloak_admin.</span></span><span class="sig-name descname"><span class="pre">obter_token_acesso</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/eventos/clientes/keycloak_admin.html#obter_token_acesso"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.eventos.clientes.keycloak_admin.obter_token_acesso" title="Link para esta definição"></a></dt>
-<dd><p>Autentica a service account e devolve o token de acesso.</p>
+<dd><p>Autentica a Service Account da Auditoria no Keycloak.</p>
+<p>Utiliza o fluxo client_credentials no realm configurado,
+com permissões de leitura de eventos e dados de usuários.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Retorna<span class="colon">:</span></dt>
-<dd class="field-odd"><p>O <code class="docutils literal notranslate"><span class="pre">access_token</span></code> a usar nas chamadas à Admin API.</p>
+<dd class="field-odd"><p>Token de acesso utilizado nas consultas à Admin REST API.</p>
 </dd>
 <dt class="field-even">Levanta<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="#apps.eventos.clientes.keycloak_admin.KeycloakAdminError" title="apps.eventos.clientes.keycloak_admin.KeycloakAdminError"><strong>KeycloakAdminError</strong></a> – Se a autenticação não for concluída.</p>
+<dd class="field-even"><p><a class="reference internal" href="#apps.eventos.clientes.keycloak_admin.KeycloakAdminError" title="apps.eventos.clientes.keycloak_admin.KeycloakAdminError"><strong>KeycloakAdminError</strong></a> – Se a autenticação não for concluída
+    ou a resposta não contiver o token de acesso.</p>
 </dd>
 <dt class="field-odd">Tipo de retorno<span class="colon">:</span></dt>
 <dd class="field-odd"><p>str</p>
@@ -482,6 +543,35 @@ derivar a data inicial da consulta.</p></li>
 </dd>
 <dt class="field-odd">Tipo de retorno<span class="colon">:</span></dt>
 <dd class="field-odd"><p>list[dict[str, <em>Any</em>]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="apps.eventos.clientes.keycloak_admin.consultar_usuario">
+<span class="sig-prename descclassname"><span class="pre">apps.eventos.clientes.keycloak_admin.</span></span><span class="sig-name descname"><span class="pre">consultar_usuario</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">realm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">usuario_id</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/eventos/clientes/keycloak_admin.html#consultar_usuario"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.eventos.clientes.keycloak_admin.consultar_usuario" title="Link para esta definição"></a></dt>
+<dd><p>Consulta os dados atuais de um usuário no Keycloak.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>realm</strong> – Realm do Keycloak.</p></li>
+<li><p><strong>usuario_id</strong> – ID interno do usuário no Keycloak.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Retorna<span class="colon">:</span></dt>
+<dd class="field-even"><p>Representação bruta do usuário ou <code class="docutils literal notranslate"><span class="pre">None</span></code> caso ele não exista.</p>
+</dd>
+<dt class="field-odd">Levanta<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#apps.eventos.clientes.keycloak_admin.KeycloakAdminError" title="apps.eventos.clientes.keycloak_admin.KeycloakAdminError"><strong>KeycloakAdminError</strong></a> – Se a consulta não for concluída.</p>
+</dd>
+<dt class="field-even">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>realm</strong> (<em>str</em>)</p></li>
+<li><p><strong>usuario_id</strong> (<em>str</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-odd">Tipo de retorno<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict[str, <em>Any</em>] | None</p>
 </dd>
 </dl>
 </dd></dl>
@@ -615,6 +705,20 @@ aninhado — decodificada aqui para não obrigar quem consulta
 </dd>
 <dt class="field-even">Tipo de retorno<span class="colon">:</span></dt>
 <dd class="field-even"><p>dict[str, <em>Any</em>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="apps.eventos.normalizacao.extrair_identificadores_usuario">
+<span class="sig-prename descclassname"><span class="pre">apps.eventos.normalizacao.</span></span><span class="sig-name descname"><span class="pre">extrair_identificadores_usuario</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">usuario</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/eventos/normalizacao.html#extrair_identificadores_usuario"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.eventos.normalizacao.extrair_identificadores_usuario" title="Link para esta definição"></a></dt>
+<dd><p>Extrai os identificadores relevantes da resposta do Keycloak.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>usuario</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>]</em>)</p>
+</dd>
+<dt class="field-even">Tipo de retorno<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict[str, str | None]</p>
 </dd>
 </dl>
 </dd></dl>
@@ -913,7 +1017,144 @@ object the first time, the query is executed.</p>
 
 </dd></dl>
 
+<dl class="py class">
+<dt class="sig sig-object py" id="apps.auditoria.models.IdentificadorUsuarioAuditoria">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">apps.auditoria.models.</span></span><span class="sig-name descname"><span class="pre">IdentificadorUsuarioAuditoria</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/auditoria/models.html#IdentificadorUsuarioAuditoria"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.auditoria.models.IdentificadorUsuarioAuditoria" title="Link para esta definição"></a></dt>
+<dd><p>Base: <code class="xref py py-class docutils literal notranslate"><span class="pre">Model</span></code></p>
+<p>Relaciona identificadores históricos de um usuário ao seu usuario_id.</p>
+<p>E-mail, CPF e RF são identificadores mutáveis e servem apenas como
+caminhos alternativos para encontrar o usuario_id.</p>
+<p>Os registros são históricos: quando um identificador muda, o valor
+anterior não é alterado nem removido. Um novo registro é criado
+apontando para o mesmo usuario_id.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="apps.auditoria.models.IdentificadorUsuarioAuditoria.Tipo">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">Tipo</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/auditoria/models.html#IdentificadorUsuarioAuditoria.Tipo"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.auditoria.models.IdentificadorUsuarioAuditoria.Tipo" title="Link para esta definição"></a></dt>
+<dd><p>Base: <code class="xref py py-class docutils literal notranslate"><span class="pre">TextChoices</span></code></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="apps.auditoria.models.IdentificadorUsuarioAuditoria.Tipo.EMAIL">
+<span class="sig-name descname"><span class="pre">EMAIL</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'EMAIL'</span></em><a class="headerlink" href="#apps.auditoria.models.IdentificadorUsuarioAuditoria.Tipo.EMAIL" title="Link para esta definição"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="apps.auditoria.models.IdentificadorUsuarioAuditoria.Tipo.CPF">
+<span class="sig-name descname"><span class="pre">CPF</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'CPF'</span></em><a class="headerlink" href="#apps.auditoria.models.IdentificadorUsuarioAuditoria.Tipo.CPF" title="Link para esta definição"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="apps.auditoria.models.IdentificadorUsuarioAuditoria.Tipo.RF">
+<span class="sig-name descname"><span class="pre">RF</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'RF'</span></em><a class="headerlink" href="#apps.auditoria.models.IdentificadorUsuarioAuditoria.Tipo.RF" title="Link para esta definição"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="apps.auditoria.models.IdentificadorUsuarioAuditoria.id">
+<span class="sig-name descname"><span class="pre">id</span></span><a class="headerlink" href="#apps.auditoria.models.IdentificadorUsuarioAuditoria.id" title="Link para esta definição"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="apps.auditoria.models.IdentificadorUsuarioAuditoria.usuario_id">
+<span class="sig-name descname"><span class="pre">usuario_id</span></span><a class="headerlink" href="#apps.auditoria.models.IdentificadorUsuarioAuditoria.usuario_id" title="Link para esta definição"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="apps.auditoria.models.IdentificadorUsuarioAuditoria.realm">
+<span class="sig-name descname"><span class="pre">realm</span></span><a class="headerlink" href="#apps.auditoria.models.IdentificadorUsuarioAuditoria.realm" title="Link para esta definição"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="apps.auditoria.models.IdentificadorUsuarioAuditoria.tipo">
+<span class="sig-name descname"><span class="pre">tipo</span></span><a class="headerlink" href="#apps.auditoria.models.IdentificadorUsuarioAuditoria.tipo" title="Link para esta definição"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="apps.auditoria.models.IdentificadorUsuarioAuditoria.valor">
+<span class="sig-name descname"><span class="pre">valor</span></span><a class="headerlink" href="#apps.auditoria.models.IdentificadorUsuarioAuditoria.valor" title="Link para esta definição"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="apps.auditoria.models.IdentificadorUsuarioAuditoria.criado_em">
+<span class="sig-name descname"><span class="pre">criado_em</span></span><a class="headerlink" href="#apps.auditoria.models.IdentificadorUsuarioAuditoria.criado_em" title="Link para esta definição"></a></dt>
+<dd><p>A wrapper for a deferred-loading field. When the value is read from this
+object the first time, the query is executed.</p>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="apps.auditoria.models.IdentificadorUsuarioAuditoria.DoesNotExist">
+<em class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">DoesNotExist</span></span><a class="headerlink" href="#apps.auditoria.models.IdentificadorUsuarioAuditoria.DoesNotExist" title="Link para esta definição"></a></dt>
+<dd><p>Base: <code class="xref py py-class docutils literal notranslate"><span class="pre">ObjectDoesNotExist</span></code></p>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="apps.auditoria.models.IdentificadorUsuarioAuditoria.MultipleObjectsReturned">
+<em class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">MultipleObjectsReturned</span></span><a class="headerlink" href="#apps.auditoria.models.IdentificadorUsuarioAuditoria.MultipleObjectsReturned" title="Link para esta definição"></a></dt>
+<dd><p>Base: <code class="xref py py-class docutils literal notranslate"><span class="pre">MultipleObjectsReturned</span></code></p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="apps.auditoria.models.IdentificadorUsuarioAuditoria.get_next_by_criado_em">
+<span class="sig-name descname"><span class="pre">get_next_by_criado_em</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">field=&lt;django.db.models.fields.DateTimeField:</span> <span class="pre">criado_em&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">is_next=True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">**kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#apps.auditoria.models.IdentificadorUsuarioAuditoria.get_next_by_criado_em" title="Link para esta definição"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="apps.auditoria.models.IdentificadorUsuarioAuditoria.get_previous_by_criado_em">
+<span class="sig-name descname"><span class="pre">get_previous_by_criado_em</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">field=&lt;django.db.models.fields.DateTimeField:</span> <span class="pre">criado_em&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">is_next=False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">**kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#apps.auditoria.models.IdentificadorUsuarioAuditoria.get_previous_by_criado_em" title="Link para esta definição"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="apps.auditoria.models.IdentificadorUsuarioAuditoria.get_tipo_display">
+<span class="sig-name descname"><span class="pre">get_tipo_display</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">field=&lt;django.db.models.fields.CharField:</span> <span class="pre">tipo&gt;</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#apps.auditoria.models.IdentificadorUsuarioAuditoria.get_tipo_display" title="Link para esta definição"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="apps.auditoria.models.IdentificadorUsuarioAuditoria.objects">
+<span class="sig-name descname"><span class="pre">objects</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">&lt;django.db.models.manager.Manager</span> <span class="pre">object&gt;</span></em><a class="headerlink" href="#apps.auditoria.models.IdentificadorUsuarioAuditoria.objects" title="Link para esta definição"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
 <p id="module-apps.auditoria.servicos">Regras de escrita, consulta e retenção dos eventos de auditoria.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="apps.auditoria.servicos.registrar_identificadores_usuario">
+<span class="sig-prename descclassname"><span class="pre">apps.auditoria.servicos.</span></span><span class="sig-name descname"><span class="pre">registrar_identificadores_usuario</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">realm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">identificadores</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/auditoria/servicos.html#registrar_identificadores_usuario"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.auditoria.servicos.registrar_identificadores_usuario" title="Link para esta definição"></a></dt>
+<dd><p>Registra os identificadores conhecidos de um usuário.</p>
+<p>Os identificadores são históricos. Quando e-mail, CPF ou RF
+mudarem, um novo registro será criado para o mesmo <code class="docutils literal notranslate"><span class="pre">usuario_id</span></code>
+sem remover os valores anteriores.</p>
+<p>A restrição de unicidade do modelo, combinada com
+<code class="docutils literal notranslate"><span class="pre">ignore_conflicts=True</span></code>, impede a criação de registros
+duplicados quando o mesmo identificador for observado novamente.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>realm</strong> – Realm ao qual o usuário pertence.</p></li>
+<li><p><strong>identificadores</strong> – Dicionário contendo <code class="docutils literal notranslate"><span class="pre">usuario_id</span></code> e,
+opcionalmente, <code class="docutils literal notranslate"><span class="pre">email</span></code>, <code class="docutils literal notranslate"><span class="pre">cpf</span></code> e <code class="docutils literal notranslate"><span class="pre">rf</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>realm</strong> (<em>str</em>)</p></li>
+<li><p><strong>identificadores</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>str</em><em> | </em><em>None</em><em>]</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-odd">Tipo de retorno<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="apps.auditoria.servicos.persistir_lote">
 <span class="sig-prename descclassname"><span class="pre">apps.auditoria.servicos.</span></span><span class="sig-name descname"><span class="pre">persistir_lote</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">eventos</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/auditoria/servicos.html#persistir_lote"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.auditoria.servicos.persistir_lote" title="Link para esta definição"></a></dt>
@@ -948,15 +1189,21 @@ descartadas.</p>
 <dt class="sig sig-object py" id="apps.auditoria.servicos.consultar_eventos">
 <span class="sig-prename descclassname"><span class="pre">apps.auditoria.servicos.</span></span><span class="sig-name descname"><span class="pre">consultar_eventos</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">usuario_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">client_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tipo_evento</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_inicio</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_fim</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/auditoria/servicos.html#consultar_eventos"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.auditoria.servicos.consultar_eventos" title="Link para esta definição"></a></dt>
 <dd><p>Filtra os eventos de auditoria pelos critérios informados.</p>
-<p>Cada combinação de filtro aplicada aqui casa com um dos índices
-compostos do modelo (usuário, sistema ou tipo, sempre com
-período): a apuração típica de auditoria é sempre “eventos de X,
-num período”, nunca uma consulta sem nenhum recorte por tempo
-isolado.</p>
+<p><code class="docutils literal notranslate"><span class="pre">usuario_id</span></code> funciona como identificador genérico do usuário.
+Pode receber:</p>
+<ul class="simple">
+<li><p>ID do usuário no Keycloak;</p></li>
+<li><p>e-mail atual ou histórico;</p></li>
+<li><p>CPF atual ou histórico;</p></li>
+<li><p>RF atual ou histórico.</p></li>
+</ul>
+<p>Quando o valor corresponde a um identificador alternativo, ele é
+resolvido para o <code class="docutils literal notranslate"><span class="pre">usuario_id</span></code> armazenado e todos os eventos
+daquele usuário são retornados.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>usuario_id</strong> – Filtra pelo identificador do usuário no Keycloak.</p></li>
+<li><p><strong>usuario_id</strong> – ID do Keycloak, e-mail, CPF ou RF do usuário.</p></li>
 <li><p><strong>client_id</strong> – Filtra pelo sistema de origem do evento.</p></li>
 <li><p><strong>tipo_evento</strong> – Filtra pelo tipo de evento (<code class="docutils literal notranslate"><span class="pre">LOGIN</span></code>, <code class="docutils literal notranslate"><span class="pre">LOGOUT</span></code>
 etc.).</p></li>

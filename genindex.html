@@ -13,7 +13,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=2346ddef"></script>
+      <script src="_static/documentation_options.js?v=c0c8e3fa"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="_static/translations.js?v=71a39b36"></script>
@@ -44,6 +44,7 @@
               <p class="caption" role="heading"><span class="caption-text">Conteúdo</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="eventos.html">Captura de eventos</a></li>
+<li class="toctree-l1"><a class="reference internal" href="autenticacao_keycloak.html">Autenticação no Keycloak</a></li>
 <li class="toctree-l1"><a class="reference internal" href="auditoria.html">Persistência de auditoria</a></li>
 <li class="toctree-l1"><a class="reference internal" href="api.html">Referência de código</a></li>
 </ul>
@@ -92,6 +93,7 @@
  | <a href="#S"><strong>S</strong></a>
  | <a href="#T"><strong>T</strong></a>
  | <a href="#U"><strong>U</strong></a>
+ | <a href="#V"><strong>V</strong></a>
  
 </div>
 <h2 id="A">A</h2>
@@ -224,6 +226,8 @@
       <ul>
         <li><a href="api.html#apps.core.api.views.HealthCheckView.authentication_classes">(atributo apps.core.api.views.HealthCheckView)</a>
 </li>
+        <li><a href="api.html#apps.eventos.api.views.GatilhoPollAdminView.authentication_classes">(atributo apps.eventos.api.views.GatilhoPollAdminView)</a>
+</li>
         <li><a href="api.html#apps.eventos.api.views.GatilhoPollView.authentication_classes">(atributo apps.eventos.api.views.GatilhoPollView)</a>
 </li>
       </ul></li>
@@ -247,10 +251,10 @@
 </li>
       <li><a href="api.html#apps.eventos.servicos.capturar_eventos">capturar_eventos() (no módulo apps.eventos.servicos)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api.html#apps.auditoria.models.CheckpointCaptura">CheckpointCaptura (classe em apps.auditoria.models)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api.html#apps.auditoria.models.CheckpointCaptura.DoesNotExist">CheckpointCaptura.DoesNotExist</a>
 </li>
       <li><a href="api.html#apps.auditoria.models.CheckpointCaptura.MultipleObjectsReturned">CheckpointCaptura.MultipleObjectsReturned</a>
@@ -265,6 +269,12 @@
         <li><a href="api.html#apps.eventos.clientes.keycloak_admin.consultar_eventos">(no módulo apps.eventos.clientes.keycloak_admin)</a>
 </li>
       </ul></li>
+      <li><a href="api.html#apps.eventos.clientes.keycloak_admin.consultar_usuario">consultar_usuario() (no módulo apps.eventos.clientes.keycloak_admin)</a>
+</li>
+      <li><a href="api.html#apps.auditoria.models.IdentificadorUsuarioAuditoria.Tipo.CPF">CPF (atributo apps.auditoria.models.IdentificadorUsuarioAuditoria.Tipo)</a>
+</li>
+      <li><a href="api.html#apps.auditoria.models.IdentificadorUsuarioAuditoria.criado_em">criado_em (atributo apps.auditoria.models.IdentificadorUsuarioAuditoria)</a>
+</li>
   </ul></td>
 </tr></table>
 
@@ -279,6 +289,8 @@
 <h2 id="E">E</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#apps.auditoria.models.IdentificadorUsuarioAuditoria.Tipo.EMAIL">EMAIL (atributo apps.auditoria.models.IdentificadorUsuarioAuditoria.Tipo)</a>
+</li>
       <li><a href="api.html#apps.auditoria.models.EventoAuditoria.evento_id_origem">evento_id_origem (atributo apps.auditoria.models.EventoAuditoria)</a>
 </li>
       <li><a href="api.html#apps.auditoria.models.EventoAuditoria">EventoAuditoria (classe em apps.auditoria.models)</a>
@@ -299,6 +311,8 @@
 </li>
       <li><a href="api.html#apps.auditoria.servicos.expurgar_eventos_antigos">expurgar_eventos_antigos() (no módulo apps.auditoria.servicos)</a>
 </li>
+      <li><a href="api.html#apps.eventos.normalizacao.extrair_identificadores_usuario">extrair_identificadores_usuario() (no módulo apps.eventos.normalizacao)</a>
+</li>
   </ul></td>
 </tr></table>
 
@@ -313,6 +327,10 @@
 <h2 id="G">G</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#apps.eventos.api.serializers.GatilhoPollAdminRequestSerializer">GatilhoPollAdminRequestSerializer (classe em apps.eventos.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.eventos.api.views.GatilhoPollAdminView">GatilhoPollAdminView (classe em apps.eventos.api.views)</a>
+</li>
       <li><a href="api.html#apps.eventos.api.serializers.GatilhoPollRequestSerializer">GatilhoPollRequestSerializer (classe em apps.eventos.api.serializers)</a>
 </li>
       <li><a href="api.html#apps.eventos.api.serializers.GatilhoPollResponseSerializer">GatilhoPollResponseSerializer (classe em apps.eventos.api.serializers)</a>
@@ -329,17 +347,23 @@
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#apps.auditoria.models.IdentificadorUsuarioAuditoria.get_next_by_criado_em">get_next_by_criado_em() (método apps.auditoria.models.IdentificadorUsuarioAuditoria)</a>
+</li>
       <li><a href="api.html#apps.auditoria.models.EventoAuditoria.get_next_by_timestamp_evento">get_next_by_timestamp_evento() (método apps.auditoria.models.EventoAuditoria)</a>
 </li>
       <li><a href="api.html#apps.auditoria.models.EventoAuditoria.get_next_by_timestamp_recebimento">get_next_by_timestamp_recebimento() (método apps.auditoria.models.EventoAuditoria)</a>
 </li>
       <li><a href="api.html#apps.auditoria.models.CheckpointCaptura.get_previous_by_atualizado_em">get_previous_by_atualizado_em() (método apps.auditoria.models.CheckpointCaptura)</a>
 </li>
+      <li><a href="api.html#apps.auditoria.models.IdentificadorUsuarioAuditoria.get_previous_by_criado_em">get_previous_by_criado_em() (método apps.auditoria.models.IdentificadorUsuarioAuditoria)</a>
+</li>
       <li><a href="api.html#apps.auditoria.models.EventoAuditoria.get_previous_by_timestamp_evento">get_previous_by_timestamp_evento() (método apps.auditoria.models.EventoAuditoria)</a>
 </li>
       <li><a href="api.html#apps.auditoria.models.EventoAuditoria.get_previous_by_timestamp_recebimento">get_previous_by_timestamp_recebimento() (método apps.auditoria.models.EventoAuditoria)</a>
 </li>
       <li><a href="api.html#apps.auditoria.api.views.EventoAuditoriaListView.get_queryset">get_queryset() (método apps.auditoria.api.views.EventoAuditoriaListView)</a>
+</li>
+      <li><a href="api.html#apps.auditoria.models.IdentificadorUsuarioAuditoria.get_tipo_display">get_tipo_display() (método apps.auditoria.models.IdentificadorUsuarioAuditoria)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -364,9 +388,19 @@
       <ul>
         <li><a href="api.html#apps.auditoria.models.EventoAuditoria.id">(atributo apps.auditoria.models.EventoAuditoria)</a>
 </li>
+        <li><a href="api.html#apps.auditoria.models.IdentificadorUsuarioAuditoria.id">(atributo apps.auditoria.models.IdentificadorUsuarioAuditoria)</a>
+</li>
       </ul></li>
+      <li><a href="api.html#apps.auditoria.models.IdentificadorUsuarioAuditoria">IdentificadorUsuarioAuditoria (classe em apps.auditoria.models)</a>
+</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#apps.auditoria.models.IdentificadorUsuarioAuditoria.DoesNotExist">IdentificadorUsuarioAuditoria.DoesNotExist</a>
+</li>
+      <li><a href="api.html#apps.auditoria.models.IdentificadorUsuarioAuditoria.MultipleObjectsReturned">IdentificadorUsuarioAuditoria.MultipleObjectsReturned</a>
+</li>
+      <li><a href="api.html#apps.auditoria.models.IdentificadorUsuarioAuditoria.Tipo">IdentificadorUsuarioAuditoria.Tipo (classe em apps.auditoria.models)</a>
+</li>
       <li><a href="api.html#apps.auditoria.models.EventoAuditoria.ip_origem">ip_origem (atributo apps.auditoria.models.EventoAuditoria)</a>
 </li>
   </ul></td>
@@ -447,6 +481,8 @@
       <ul>
         <li><a href="api.html#apps.auditoria.models.EventoAuditoria.objects">(atributo apps.auditoria.models.EventoAuditoria)</a>
 </li>
+        <li><a href="api.html#apps.auditoria.models.IdentificadorUsuarioAuditoria.objects">(atributo apps.auditoria.models.IdentificadorUsuarioAuditoria)</a>
+</li>
       </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
@@ -466,16 +502,20 @@
 </li>
       <li><a href="api.html#apps.auditoria.api.paginacao.PaginacaoEventoAuditoria">PaginacaoEventoAuditoria (classe em apps.auditoria.api.paginacao)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api.html#apps.auditoria.api.views.EventoAuditoriaListView.pagination_class">pagination_class (atributo apps.auditoria.api.views.EventoAuditoriaListView)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api.html#apps.core.api.views.HealthCheckView.permission_classes">permission_classes (atributo apps.core.api.views.HealthCheckView)</a>
 </li>
       <li><a href="api.html#apps.auditoria.servicos.persistir_lote">persistir_lote() (no módulo apps.auditoria.servicos)</a>
 </li>
-      <li><a href="api.html#apps.eventos.api.views.GatilhoPollView.post">post() (método apps.eventos.api.views.GatilhoPollView)</a>
+      <li><a href="api.html#apps.eventos.api.views.GatilhoPollAdminView.post">post() (método apps.eventos.api.views.GatilhoPollAdminView)</a>
+
+      <ul>
+        <li><a href="api.html#apps.eventos.api.views.GatilhoPollView.post">(método apps.eventos.api.views.GatilhoPollView)</a>
 </li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
@@ -487,7 +527,15 @@
       <ul>
         <li><a href="api.html#apps.auditoria.models.EventoAuditoria.realm">(atributo apps.auditoria.models.EventoAuditoria)</a>
 </li>
+        <li><a href="api.html#apps.auditoria.models.IdentificadorUsuarioAuditoria.realm">(atributo apps.auditoria.models.IdentificadorUsuarioAuditoria)</a>
+</li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#apps.auditoria.servicos.registrar_identificadores_usuario">registrar_identificadores_usuario() (no módulo apps.auditoria.servicos)</a>
+</li>
+      <li><a href="api.html#apps.auditoria.models.IdentificadorUsuarioAuditoria.Tipo.RF">RF (atributo apps.auditoria.models.IdentificadorUsuarioAuditoria.Tipo)</a>
+</li>
   </ul></td>
 </tr></table>
 
@@ -508,9 +556,11 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api.html#apps.auditoria.models.EventoAuditoria.timestamp_evento">timestamp_evento (atributo apps.auditoria.models.EventoAuditoria)</a>
 </li>
+      <li><a href="api.html#apps.auditoria.models.EventoAuditoria.timestamp_recebimento">timestamp_recebimento (atributo apps.auditoria.models.EventoAuditoria)</a>
+</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="api.html#apps.auditoria.models.EventoAuditoria.timestamp_recebimento">timestamp_recebimento (atributo apps.auditoria.models.EventoAuditoria)</a>
+      <li><a href="api.html#apps.auditoria.models.IdentificadorUsuarioAuditoria.tipo">tipo (atributo apps.auditoria.models.IdentificadorUsuarioAuditoria)</a>
 </li>
       <li><a href="api.html#apps.auditoria.models.EventoAuditoria.tipo_evento">tipo_evento (atributo apps.auditoria.models.EventoAuditoria)</a>
 </li>
@@ -525,6 +575,18 @@
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api.html#apps.auditoria.models.EventoAuditoria.usuario_id">usuario_id (atributo apps.auditoria.models.EventoAuditoria)</a>
+
+      <ul>
+        <li><a href="api.html#apps.auditoria.models.IdentificadorUsuarioAuditoria.usuario_id">(atributo apps.auditoria.models.IdentificadorUsuarioAuditoria)</a>
+</li>
+      </ul></li>
+  </ul></td>
+</tr></table>
+
+<h2 id="V">V</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#apps.auditoria.models.IdentificadorUsuarioAuditoria.valor">valor (atributo apps.auditoria.models.IdentificadorUsuarioAuditoria)</a>
 </li>
   </ul></td>
 </tr></table>

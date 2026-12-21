@@ -13,7 +13,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=2346ddef"></script>
+      <script src="../../../_static/documentation_options.js?v=c0c8e3fa"></script>
       <script src="../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../../../_static/translations.js?v=71a39b36"></script>
@@ -44,6 +44,7 @@
               <p class="caption" role="heading"><span class="caption-text">Conteúdo</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../eventos.html">Captura de eventos</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../autenticacao_keycloak.html">Autenticação no Keycloak</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../auditoria.html">Persistência de auditoria</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../api.html">Referência de código</a></li>
 </ul>
@@ -85,9 +86,14 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">django.db</span><span class="w"> </span><span class="kn">import</span> <span class="n">transaction</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">apps.auditoria.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">CheckpointCaptura</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apps.auditoria.servicos</span><span class="w"> </span><span class="kn">import</span> <span class="n">registrar_identificadores_usuario</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">apps.auditoria.tasks</span><span class="w"> </span><span class="kn">import</span> <span class="n">task_auditoria_persistir_lote</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">apps.eventos.clientes</span><span class="w"> </span><span class="kn">import</span> <span class="n">keycloak_admin</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">apps.eventos.normalizacao</span><span class="w"> </span><span class="kn">import</span> <span class="n">normalizar_admin_event</span><span class="p">,</span> <span class="n">normalizar_evento</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apps.eventos.normalizacao</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">extrair_identificadores_usuario</span><span class="p">,</span>
+    <span class="n">normalizar_admin_event</span><span class="p">,</span>
+    <span class="n">normalizar_evento</span><span class="p">,</span>
+<span class="p">)</span>
 
 <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 
@@ -139,9 +145,58 @@
             <span class="n">canal</span><span class="o">=</span><span class="n">canal</span><span class="p">,</span>
             <span class="n">defaults</span><span class="o">=</span><span class="p">{</span><span class="s2">"ultimo_timestamp"</span><span class="p">:</span> <span class="n">timestamp_ms</span><span class="p">},</span>
         <span class="p">)</span>
+
         <span class="k">if</span> <span class="n">timestamp_ms</span> <span class="o">&gt;</span> <span class="n">checkpoint</span><span class="o">.</span><span class="n">ultimo_timestamp</span><span class="p">:</span>
             <span class="n">checkpoint</span><span class="o">.</span><span class="n">ultimo_timestamp</span> <span class="o">=</span> <span class="n">timestamp_ms</span>
             <span class="n">checkpoint</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">update_fields</span><span class="o">=</span><span class="p">[</span><span class="s2">"ultimo_timestamp"</span><span class="p">])</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_registrar_identificadores_dos_usuarios</span><span class="p">(</span>
+    <span class="n">realm</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">eventos</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Consulta e registra identificadores dos usuários do lote.</span>
+
+<span class="sd">    O ``realm`` recebido é o nome lógico utilizado para consultar a</span>
+<span class="sd">    Admin REST API do Keycloak, por exemplo ``COTIC``.</span>
+
+<span class="sd">    Já o ``realm`` presente nos eventos normalizados corresponde ao</span>
+<span class="sd">    valor atualmente persistido em ``EventoAuditoria`` — normalmente</span>
+<span class="sd">    o ``realmId`` retornado pelo Keycloak. Esse mesmo valor é usado em</span>
+<span class="sd">    ``IdentificadorUsuarioAuditoria`` para manter os dois modelos</span>
+<span class="sd">    consistentes.</span>
+
+<span class="sd">    Cada combinação de usuário e realm é consultada uma única vez no</span>
+<span class="sd">    lote, mesmo que o usuário possua vários eventos.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        realm: Nome lógico do realm usado na Admin REST API.</span>
+<span class="sd">        eventos: Eventos de usuário já normalizados.</span>
+<span class="sd">    """</span>
+    <span class="n">usuarios</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="p">(</span>
+            <span class="n">evento</span><span class="p">[</span><span class="s2">"usuario_id"</span><span class="p">],</span>
+            <span class="n">evento</span><span class="p">[</span><span class="s2">"realm"</span><span class="p">],</span>
+        <span class="p">)</span>
+        <span class="k">for</span> <span class="n">evento</span> <span class="ow">in</span> <span class="n">eventos</span>
+        <span class="k">if</span> <span class="n">evento</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"usuario_id"</span><span class="p">)</span> <span class="ow">and</span> <span class="n">evento</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"realm"</span><span class="p">)</span>
+    <span class="p">}</span>
+
+    <span class="k">for</span> <span class="n">usuario_id</span><span class="p">,</span> <span class="n">realm_id</span> <span class="ow">in</span> <span class="n">usuarios</span><span class="p">:</span>
+        <span class="n">usuario</span> <span class="o">=</span> <span class="n">keycloak_admin</span><span class="o">.</span><span class="n">consultar_usuario</span><span class="p">(</span>
+            <span class="n">realm</span><span class="o">=</span><span class="n">realm</span><span class="p">,</span>
+            <span class="n">usuario_id</span><span class="o">=</span><span class="n">usuario_id</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">usuario</span><span class="p">:</span>
+            <span class="k">continue</span>
+
+        <span class="n">identificadores</span> <span class="o">=</span> <span class="n">extrair_identificadores_usuario</span><span class="p">(</span><span class="n">usuario</span><span class="p">)</span>
+
+        <span class="n">registrar_identificadores_usuario</span><span class="p">(</span>
+            <span class="n">realm</span><span class="o">=</span><span class="n">realm_id</span><span class="p">,</span>
+            <span class="n">identificadores</span><span class="o">=</span><span class="n">identificadores</span><span class="p">,</span>
+        <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_capturar</span><span class="p">(</span>
@@ -162,6 +217,12 @@
 <span class="sd">    incluí-lo de novo geraria trabalho garantido de duplicata a cada</span>
 <span class="sd">    ciclo. Como a Admin API só filtra por dia, o corte fino é aplicado</span>
 <span class="sd">    aqui, sobre o que ela devolveu.</span>
+
+<span class="sd">    No canal de eventos de usuário, os identificadores conhecidos</span>
+<span class="sd">    (e-mail, CPF e RF) são consultados no Keycloak antes da entrega</span>
+<span class="sd">    dos eventos para escrita. Eles são armazenados separadamente,</span>
+<span class="sd">    vinculados ao mesmo ``usuario_id`` e ``realm`` utilizados pelos</span>
+<span class="sd">    eventos de auditoria.</span>
 
 <span class="sd">    O marcador só avança depois que os eventos foram entregues para</span>
 <span class="sd">    escrita. Se a entrega falhar, ele fica onde está e a leitura</span>
@@ -204,6 +265,11 @@
             <span class="s2">"novos"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
             <span class="s2">"checkpoint"</span><span class="p">:</span> <span class="n">checkpoint</span><span class="p">,</span>
         <span class="p">}</span>
+
+    <span class="n">_registrar_identificadores_dos_usuarios</span><span class="p">(</span>
+        <span class="n">realm</span><span class="o">=</span><span class="n">realm</span><span class="p">,</span>
+        <span class="n">eventos</span><span class="o">=</span><span class="n">novos</span><span class="p">,</span>
+    <span class="p">)</span>
 
     <span class="n">task_auditoria_persistir_lote</span><span class="o">.</span><span class="n">delay</span><span class="p">(</span><span class="n">novos</span><span class="p">)</span>
 

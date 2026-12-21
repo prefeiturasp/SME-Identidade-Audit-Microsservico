@@ -13,7 +13,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=2346ddef"></script>
+      <script src="../../../_static/documentation_options.js?v=c0c8e3fa"></script>
       <script src="../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../../../_static/translations.js?v=71a39b36"></script>
@@ -44,6 +44,7 @@
               <p class="caption" role="heading"><span class="caption-text">Conteúdo</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../eventos.html">Captura de eventos</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../autenticacao_keycloak.html">Autenticação no Keycloak</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../auditoria.html">Persistência de auditoria</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../api.html">Referência de código</a></li>
 </ul>
@@ -82,10 +83,13 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">django.conf</span><span class="w"> </span><span class="kn">import</span> <span class="n">settings</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">django.db.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">QuerySet</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">django.db.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">Q</span><span class="p">,</span> <span class="n">QuerySet</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">django.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">timezone</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">apps.auditoria.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">EventoAuditoria</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apps.auditoria.models</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">EventoAuditoria</span><span class="p">,</span>
+    <span class="n">IdentificadorUsuarioAuditoria</span><span class="p">,</span>
+<span class="p">)</span>
 
 <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 
@@ -122,6 +126,170 @@
         <span class="n">ip_origem</span><span class="o">=</span><span class="n">dados</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ip_origem"</span><span class="p">)</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">timestamp_evento</span><span class="o">=</span><span class="n">_para_datetime</span><span class="p">(</span><span class="n">dados</span><span class="p">[</span><span class="s2">"timestamp_evento"</span><span class="p">]),</span>
         <span class="n">detalhes</span><span class="o">=</span><span class="n">dados</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"detalhes"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{},</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_normalizar_valor_identificador</span><span class="p">(</span>
+    <span class="n">tipo</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">valor</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Normaliza um identificador antes de persistir ou consultar.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        tipo: Tipo do identificador (EMAIL, CPF ou RF).</span>
+<span class="sd">        valor: Valor recebido.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Valor normalizado ou ``None`` quando vazio.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">valor</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+
+    <span class="k">if</span> <span class="n">tipo</span> <span class="o">==</span> <span class="n">IdentificadorUsuarioAuditoria</span><span class="o">.</span><span class="n">Tipo</span><span class="o">.</span><span class="n">EMAIL</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">valor</span><span class="o">.</span><span class="n">casefold</span><span class="p">()</span>
+
+    <span class="k">if</span> <span class="n">tipo</span> <span class="o">==</span> <span class="n">IdentificadorUsuarioAuditoria</span><span class="o">.</span><span class="n">Tipo</span><span class="o">.</span><span class="n">CPF</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">caractere</span> <span class="k">for</span> <span class="n">caractere</span> <span class="ow">in</span> <span class="n">valor</span> <span class="k">if</span> <span class="n">caractere</span><span class="o">.</span><span class="n">isdigit</span><span class="p">())</span>
+
+    <span class="k">if</span> <span class="n">tipo</span> <span class="o">==</span> <span class="n">IdentificadorUsuarioAuditoria</span><span class="o">.</span><span class="n">Tipo</span><span class="o">.</span><span class="n">RF</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">valor</span>
+
+    <span class="k">return</span> <span class="n">valor</span>
+
+
+<div class="viewcode-block" id="registrar_identificadores_usuario">
+<a class="viewcode-back" href="../../../api.html#apps.auditoria.servicos.registrar_identificadores_usuario">[documentos]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">registrar_identificadores_usuario</span><span class="p">(</span>
+    <span class="n">realm</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">identificadores</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Registra os identificadores conhecidos de um usuário.</span>
+
+<span class="sd">    Os identificadores são históricos. Quando e-mail, CPF ou RF</span>
+<span class="sd">    mudarem, um novo registro será criado para o mesmo ``usuario_id``</span>
+<span class="sd">    sem remover os valores anteriores.</span>
+
+<span class="sd">    A restrição de unicidade do modelo, combinada com</span>
+<span class="sd">    ``ignore_conflicts=True``, impede a criação de registros</span>
+<span class="sd">    duplicados quando o mesmo identificador for observado novamente.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        realm: Realm ao qual o usuário pertence.</span>
+<span class="sd">        identificadores: Dicionário contendo ``usuario_id`` e,</span>
+<span class="sd">            opcionalmente, ``email``, ``cpf`` e ``rf``.</span>
+<span class="sd">    """</span>
+    <span class="n">usuario_id</span> <span class="o">=</span> <span class="n">identificadores</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"usuario_id"</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">usuario_id</span><span class="p">:</span>
+        <span class="k">return</span>
+
+    <span class="n">valores</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="p">(</span>
+            <span class="n">IdentificadorUsuarioAuditoria</span><span class="o">.</span><span class="n">Tipo</span><span class="o">.</span><span class="n">EMAIL</span><span class="p">,</span>
+            <span class="n">identificadores</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"email"</span><span class="p">),</span>
+        <span class="p">),</span>
+        <span class="p">(</span>
+            <span class="n">IdentificadorUsuarioAuditoria</span><span class="o">.</span><span class="n">Tipo</span><span class="o">.</span><span class="n">CPF</span><span class="p">,</span>
+            <span class="n">identificadores</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"cpf"</span><span class="p">),</span>
+        <span class="p">),</span>
+        <span class="p">(</span>
+            <span class="n">IdentificadorUsuarioAuditoria</span><span class="o">.</span><span class="n">Tipo</span><span class="o">.</span><span class="n">RF</span><span class="p">,</span>
+            <span class="n">identificadores</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"rf"</span><span class="p">),</span>
+        <span class="p">),</span>
+    <span class="p">]</span>
+
+    <span class="n">objetos</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">tipo</span><span class="p">,</span> <span class="n">valor</span> <span class="ow">in</span> <span class="n">valores</span><span class="p">:</span>
+        <span class="n">valor_normalizado</span> <span class="o">=</span> <span class="n">_normalizar_valor_identificador</span><span class="p">(</span>
+            <span class="n">tipo</span><span class="p">,</span>
+            <span class="n">valor</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">valor_normalizado</span><span class="p">:</span>
+            <span class="k">continue</span>
+
+        <span class="n">objetos</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="n">IdentificadorUsuarioAuditoria</span><span class="p">(</span>
+                <span class="n">realm</span><span class="o">=</span><span class="n">realm</span><span class="p">,</span>
+                <span class="n">usuario_id</span><span class="o">=</span><span class="n">usuario_id</span><span class="p">,</span>
+                <span class="n">tipo</span><span class="o">=</span><span class="n">tipo</span><span class="p">,</span>
+                <span class="n">valor</span><span class="o">=</span><span class="n">valor_normalizado</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">objetos</span><span class="p">:</span>
+        <span class="k">return</span>
+
+    <span class="n">IdentificadorUsuarioAuditoria</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">bulk_create</span><span class="p">(</span>
+        <span class="n">objetos</span><span class="p">,</span>
+        <span class="n">ignore_conflicts</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_resolver_identificador_usuario</span><span class="p">(</span>
+    <span class="n">identificador</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""Resolve e-mail, CPF ou RF para realm e usuario_id.</span>
+
+<span class="sd">    A consulta considera todo o histórico armazenado. Dessa forma,</span>
+<span class="sd">    um e-mail, CPF ou RF antigo continua levando ao mesmo usuário e,</span>
+<span class="sd">    consequentemente, aos eventos associados ao seu ``usuario_id``.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        identificador: E-mail, CPF ou RF informado na consulta.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Lista de pares ``(realm, usuario_id)`` associados ao valor.</span>
+<span class="sd">    """</span>
+    <span class="n">valor</span> <span class="o">=</span> <span class="n">identificador</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">valor</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[]</span>
+
+    <span class="n">email</span> <span class="o">=</span> <span class="n">_normalizar_valor_identificador</span><span class="p">(</span>
+        <span class="n">IdentificadorUsuarioAuditoria</span><span class="o">.</span><span class="n">Tipo</span><span class="o">.</span><span class="n">EMAIL</span><span class="p">,</span>
+        <span class="n">valor</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="n">cpf</span> <span class="o">=</span> <span class="n">_normalizar_valor_identificador</span><span class="p">(</span>
+        <span class="n">IdentificadorUsuarioAuditoria</span><span class="o">.</span><span class="n">Tipo</span><span class="o">.</span><span class="n">CPF</span><span class="p">,</span>
+        <span class="n">valor</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="n">rf</span> <span class="o">=</span> <span class="n">_normalizar_valor_identificador</span><span class="p">(</span>
+        <span class="n">IdentificadorUsuarioAuditoria</span><span class="o">.</span><span class="n">Tipo</span><span class="o">.</span><span class="n">RF</span><span class="p">,</span>
+        <span class="n">valor</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="n">filtro</span> <span class="o">=</span> <span class="n">Q</span><span class="p">()</span>
+
+    <span class="k">if</span> <span class="n">email</span><span class="p">:</span>
+        <span class="n">filtro</span> <span class="o">|=</span> <span class="n">Q</span><span class="p">(</span>
+            <span class="n">tipo</span><span class="o">=</span><span class="n">IdentificadorUsuarioAuditoria</span><span class="o">.</span><span class="n">Tipo</span><span class="o">.</span><span class="n">EMAIL</span><span class="p">,</span>
+            <span class="n">valor</span><span class="o">=</span><span class="n">email</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">cpf</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">cpf</span><span class="p">)</span> <span class="o">==</span> <span class="mi">11</span><span class="p">:</span>
+        <span class="n">filtro</span> <span class="o">|=</span> <span class="n">Q</span><span class="p">(</span>
+            <span class="n">tipo</span><span class="o">=</span><span class="n">IdentificadorUsuarioAuditoria</span><span class="o">.</span><span class="n">Tipo</span><span class="o">.</span><span class="n">CPF</span><span class="p">,</span>
+            <span class="n">valor</span><span class="o">=</span><span class="n">cpf</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">rf</span><span class="p">:</span>
+        <span class="n">filtro</span> <span class="o">|=</span> <span class="n">Q</span><span class="p">(</span>
+            <span class="n">tipo</span><span class="o">=</span><span class="n">IdentificadorUsuarioAuditoria</span><span class="o">.</span><span class="n">Tipo</span><span class="o">.</span><span class="n">RF</span><span class="p">,</span>
+            <span class="n">valor</span><span class="o">=</span><span class="n">rf</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="k">return</span> <span class="nb">list</span><span class="p">(</span>
+        <span class="n">IdentificadorUsuarioAuditoria</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">filtro</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">values_list</span><span class="p">(</span>
+            <span class="s2">"realm"</span><span class="p">,</span>
+            <span class="s2">"usuario_id"</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="o">.</span><span class="n">distinct</span><span class="p">()</span>
     <span class="p">)</span>
 
 
@@ -188,14 +356,20 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">QuerySet</span><span class="p">[</span><span class="n">EventoAuditoria</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Filtra os eventos de auditoria pelos critérios informados.</span>
 
-<span class="sd">    Cada combinação de filtro aplicada aqui casa com um dos índices</span>
-<span class="sd">    compostos do modelo (usuário, sistema ou tipo, sempre com</span>
-<span class="sd">    período): a apuração típica de auditoria é sempre "eventos de X,</span>
-<span class="sd">    num período", nunca uma consulta sem nenhum recorte por tempo</span>
-<span class="sd">    isolado.</span>
+<span class="sd">    ``usuario_id`` funciona como identificador genérico do usuário.</span>
+<span class="sd">    Pode receber:</span>
+
+<span class="sd">    - ID do usuário no Keycloak;</span>
+<span class="sd">    - e-mail atual ou histórico;</span>
+<span class="sd">    - CPF atual ou histórico;</span>
+<span class="sd">    - RF atual ou histórico.</span>
+
+<span class="sd">    Quando o valor corresponde a um identificador alternativo, ele é</span>
+<span class="sd">    resolvido para o ``usuario_id`` armazenado e todos os eventos</span>
+<span class="sd">    daquele usuário são retornados.</span>
 
 <span class="sd">    Args:</span>
-<span class="sd">        usuario_id: Filtra pelo identificador do usuário no Keycloak.</span>
+<span class="sd">        usuario_id: ID do Keycloak, e-mail, CPF ou RF do usuário.</span>
 <span class="sd">        client_id: Filtra pelo sistema de origem do evento.</span>
 <span class="sd">        tipo_evento: Filtra pelo tipo de evento (``LOGIN``, ``LOGOUT``</span>
 <span class="sd">            etc.).</span>
@@ -209,7 +383,20 @@
     <span class="n">eventos</span> <span class="o">=</span> <span class="n">EventoAuditoria</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
 
     <span class="k">if</span> <span class="n">usuario_id</span><span class="p">:</span>
-        <span class="n">eventos</span> <span class="o">=</span> <span class="n">eventos</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">usuario_id</span><span class="o">=</span><span class="n">usuario_id</span><span class="p">)</span>
+        <span class="n">valor</span> <span class="o">=</span> <span class="n">usuario_id</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+
+        <span class="n">filtro_usuario</span> <span class="o">=</span> <span class="n">Q</span><span class="p">(</span><span class="n">usuario_id</span><span class="o">=</span><span class="n">valor</span><span class="p">)</span>
+
+        <span class="n">identificadores</span> <span class="o">=</span> <span class="n">_resolver_identificador_usuario</span><span class="p">(</span><span class="n">valor</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">realm</span><span class="p">,</span> <span class="n">usuario_id_resolvido</span> <span class="ow">in</span> <span class="n">identificadores</span><span class="p">:</span>
+            <span class="n">filtro_usuario</span> <span class="o">|=</span> <span class="n">Q</span><span class="p">(</span>
+                <span class="n">realm</span><span class="o">=</span><span class="n">realm</span><span class="p">,</span>
+                <span class="n">usuario_id</span><span class="o">=</span><span class="n">usuario_id_resolvido</span><span class="p">,</span>
+            <span class="p">)</span>
+
+        <span class="n">eventos</span> <span class="o">=</span> <span class="n">eventos</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">filtro_usuario</span><span class="p">)</span>
+
     <span class="k">if</span> <span class="n">client_id</span><span class="p">:</span>
         <span class="n">eventos</span> <span class="o">=</span> <span class="n">eventos</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">client_id</span><span class="o">=</span><span class="n">client_id</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">tipo_evento</span><span class="p">:</span>

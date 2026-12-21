@@ -14,7 +14,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=2346ddef"></script>
+      <script src="_static/documentation_options.js?v=c0c8e3fa"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="_static/translations.js?v=71a39b36"></script>
@@ -22,7 +22,7 @@
     <link rel="index" title="Índice" href="genindex.html" />
     <link rel="search" title="Buscar" href="search.html" />
     <link rel="next" title="Referência de código" href="api.html" />
-    <link rel="prev" title="Captura de eventos" href="eventos.html" /> 
+    <link rel="prev" title="Autenticação no Keycloak" href="autenticacao_keycloak.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -47,11 +47,18 @@
               <p class="caption" role="heading"><span class="caption-text">Conteúdo</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="eventos.html">Captura de eventos</a></li>
+<li class="toctree-l1"><a class="reference internal" href="autenticacao_keycloak.html">Autenticação no Keycloak</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Persistência de auditoria</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#modelo-eventoauditoria">Modelo <code class="docutils literal notranslate"><span class="pre">EventoAuditoria</span></code></a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#indices">Índices</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#indices-eventoauditoria">Índices <code class="docutils literal notranslate"><span class="pre">EventoAuditoria</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="#modelo-identificadorusuarioauditoria">Modelo <code class="docutils literal notranslate"><span class="pre">IdentificadorUsuarioAuditoria</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#indices-identificadorusuarioauditoria">Índices <code class="docutils literal notranslate"><span class="pre">IdentificadorUsuarioAuditoria</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#coleta-dos-identificadores">Coleta dos identificadores</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#consulta-por-usuario">Consulta por usuário</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#garantia-de-nao-duplicacao">Garantia de não duplicação</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#escrita-em-lote">Escrita em lote</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#retencao-e-expurgo">Retenção e expurgo</a></li>
@@ -133,8 +140,8 @@ normalizados pela captura, por fila, e concentra a escrita no Postgres.</p>
 <p><code class="docutils literal notranslate"><span class="pre">detalhes</span></code> guarda o evento inteiro, não só os campos promovidos a colunas: o
 que hoje parece irrelevante pode ser exatamente o que uma apuração futura
 precisa, e o dado descartado na escrita não tem como ser recuperado depois.</p>
-<section id="indices">
-<h3>Índices<a class="headerlink" href="#indices" title="Link para este cabeçalho"></a></h3>
+<section id="indices-eventoauditoria">
+<h3>Índices <code class="docutils literal notranslate"><span class="pre">EventoAuditoria</span></code><a class="headerlink" href="#indices-eventoauditoria" title="Link para este cabeçalho"></a></h3>
 <p>Três índices compostos cobrem as consultas previstas de apuração, sempre
 recortadas por período:</p>
 <ul class="simple">
@@ -143,6 +150,141 @@ recortadas por período:</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">(tipo_evento,</span> <span class="pre">timestamp_evento)</span></code> — ocorrências de um tipo</p></li>
 </ul>
 </section>
+</section>
+<hr class="docutils" />
+<section id="modelo-identificadorusuarioauditoria">
+<h2>Modelo <code class="docutils literal notranslate"><span class="pre">IdentificadorUsuarioAuditoria</span></code><a class="headerlink" href="#modelo-identificadorusuarioauditoria" title="Link para este cabeçalho"></a></h2>
+<p>Mantém o histórico dos identificadores alternativos observados para cada
+usuário.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Campo</p></th>
+<th class="head"><p>Papel</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">id</span></code></p></td>
+<td><p>UUID</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">usuario_id</span></code></p></td>
+<td><p>ID interno do usuário no Keycloak</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">realm</span></code></p></td>
+<td><p>Mesmo identificador de realm utilizado em <code class="docutils literal notranslate"><span class="pre">EventoAuditoria</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tipo</span></code></p></td>
+<td><p>Tipo do identificador: <code class="docutils literal notranslate"><span class="pre">EMAIL</span></code>, <code class="docutils literal notranslate"><span class="pre">CPF</span></code> ou <code class="docutils literal notranslate"><span class="pre">RF</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">valor</span></code></p></td>
+<td><p>Valor normalizado do identificador</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">criado_em</span></code></p></td>
+<td><p>Quando o identificador foi observado pela auditoria</p></td>
+</tr>
+</tbody>
+</table>
+<p>Os identificadores são históricos. Uma alteração de e-mail, CPF ou RF não
+atualiza nem remove o registro anterior: um novo registro é criado para o
+mesmo <code class="docutils literal notranslate"><span class="pre">usuario_id</span></code>.</p>
+<p>Exemplo:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>usuario_id = abc-123
+EMAIL = antigo@exemplo.com
+EMAIL = novo@exemplo.com
+CPF   = 12345678901
+RF    = 1234567
+</pre></div>
+</div>
+<p>Tanto <code class="docutils literal notranslate"><span class="pre">antigo&#64;exemplo.com</span></code> quanto <code class="docutils literal notranslate"><span class="pre">novo&#64;exemplo.com</span></code> continuam apontando para
+<code class="docutils literal notranslate"><span class="pre">abc-123</span></code> e, portanto, permitem recuperar o mesmo histórico de eventos.</p>
+<p>A restrição:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>(realm, usuario_id, tipo, valor)
+</pre></div>
+</div>
+<p>impede a gravação repetida da mesma associação, mas não impede que um
+identificador apareça historicamente associado a usuários diferentes.</p>
+<p>Isso é intencional: a auditoria registra o que foi observado ao longo do
+tempo, em vez de assumir que um e-mail, CPF ou RF jamais poderá ser reutilizado
+ou corrigido.</p>
+<section id="indices-identificadorusuarioauditoria">
+<h3>Índices <code class="docutils literal notranslate"><span class="pre">IdentificadorUsuarioAuditoria</span></code><a class="headerlink" href="#indices-identificadorusuarioauditoria" title="Link para este cabeçalho"></a></h3>
+<p>Dois índices atendem à resolução dos identificadores:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">(realm,</span> <span class="pre">tipo,</span> <span class="pre">valor)</span></code> — localização de um usuário a partir de e-mail, CPF ou RF;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">(realm,</span> <span class="pre">usuario_id)</span></code> — recuperação dos identificadores conhecidos de um usuário.</p></li>
+</ul>
+</section>
+</section>
+<hr class="docutils" />
+<section id="coleta-dos-identificadores">
+<h2>Coleta dos identificadores<a class="headerlink" href="#coleta-dos-identificadores" title="Link para este cabeçalho"></a></h2>
+<p>Durante a captura de eventos de usuário, os usuários presentes no lote são
+identificados pelas combinações:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>(usuario_id, realm)
+</pre></div>
+</div>
+<p>Cada combinação é consultada uma única vez no lote, mesmo quando o mesmo
+usuário possui vários eventos.</p>
+<p>A consulta ao Keycloak utiliza o nome lógico do realm:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>/admin/realms/{realm}/users/{usuario_id}
+</pre></div>
+</div>
+<p>Por exemplo:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>realm lógico para a API: COTIC
+realm armazenado no evento: realmId retornado pelo Keycloak
+</pre></div>
+</div>
+<p>A resposta atual do usuário é utilizada para extrair:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">id</span></code> → <code class="docutils literal notranslate"><span class="pre">usuario_id</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">email</span></code> → e-mail;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">attributes.cpf</span></code> → CPF;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">attributes.rf</span></code> → RF.</p></li>
+</ul>
+<p>O registro em <code class="docutils literal notranslate"><span class="pre">IdentificadorUsuarioAuditoria</span></code> utiliza o mesmo <code class="docutils literal notranslate"><span class="pre">realm</span></code> já
+normalizado e persistido nos eventos. Assim, a resolução posterior permanece
+consistente com <code class="docutils literal notranslate"><span class="pre">EventoAuditoria</span></code>.</p>
+<p>Quando o usuário já não existe no Keycloak e a consulta responde <code class="docutils literal notranslate"><span class="pre">404</span></code>, a
+captura do evento não é interrompida. O evento continua seguindo para
+persistência; apenas não há novos identificadores para registrar naquele
+momento.</p>
+</section>
+<hr class="docutils" />
+<section id="consulta-por-usuario">
+<h2>Consulta por usuário<a class="headerlink" href="#consulta-por-usuario" title="Link para este cabeçalho"></a></h2>
+<p>O parâmetro de consulta continua sendo chamado <code class="docutils literal notranslate"><span class="pre">usuario_id</span></code>, mantendo
+compatibilidade com o contrato já existente.</p>
+<p>Ele passa, porém, a funcionar como um identificador genérico de usuário e pode
+receber:</p>
+<ul class="simple">
+<li><p>ID interno do usuário no Keycloak;</p></li>
+<li><p>e-mail atual;</p></li>
+<li><p>e-mail histórico;</p></li>
+<li><p>CPF atual ou histórico;</p></li>
+<li><p>RF atual ou histórico.</p></li>
+</ul>
+<p>A consulta sempre preserva o caminho original por <code class="docutils literal notranslate"><span class="pre">usuario_id</span></code>.</p>
+<p>Quando o valor também corresponde a um identificador alternativo, o serviço
+resolve as associações históricas em <code class="docutils literal notranslate"><span class="pre">IdentificadorUsuarioAuditoria</span></code> e adiciona
+os respectivos pares:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>(realm, usuario_id)
+</pre></div>
+</div>
+<p>ao filtro dos eventos.</p>
+<p>Exemplo:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>entrada:
+antigo@exemplo.com
+
+resolução:
+realm-id-cotic + abc-123
+
+consulta final:
+EventoAuditoria(
+    realm="realm-id-cotic",
+    usuario_id="abc-123"
+)
+</pre></div>
+</div>
+<p>Com isso, a troca de e-mail, CPF ou RF não fragmenta o histórico de auditoria.</p>
 </section>
 <hr class="docutils" />
 <section id="garantia-de-nao-duplicacao">
@@ -187,7 +329,7 @@ sem mexer no agendamento.</p>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Rodapé">
-        <a href="eventos.html" class="btn btn-neutral float-left" title="Captura de eventos" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Anterior</a>
+        <a href="autenticacao_keycloak.html" class="btn btn-neutral float-left" title="Autenticação no Keycloak" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Anterior</a>
         <a href="api.html" class="btn btn-neutral float-right" title="Referência de código" accesskey="n" rel="next">Próximo <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

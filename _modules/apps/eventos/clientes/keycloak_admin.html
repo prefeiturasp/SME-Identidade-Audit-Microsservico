@@ -13,7 +13,7 @@
   
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=2346ddef"></script>
+      <script src="../../../../_static/documentation_options.js?v=c0c8e3fa"></script>
       <script src="../../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../../../../_static/translations.js?v=71a39b36"></script>
@@ -44,6 +44,7 @@
               <p class="caption" role="heading"><span class="caption-text">Conteúdo</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../../eventos.html">Captura de eventos</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../autenticacao_keycloak.html">Autenticação no Keycloak</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../auditoria.html">Persistência de auditoria</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../api.html">Referência de código</a></li>
 </ul>
@@ -121,13 +122,17 @@
 <div class="viewcode-block" id="obter_token_acesso">
 <a class="viewcode-back" href="../../../../api.html#apps.eventos.clientes.keycloak_admin.obter_token_acesso">[documentos]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">obter_token_acesso</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Autentica a service account e devolve o token de acesso.</span>
+<span class="w">    </span><span class="sd">"""Autentica a Service Account da Auditoria no Keycloak.</span>
+
+<span class="sd">    Utiliza o fluxo client_credentials no realm configurado,</span>
+<span class="sd">    com permissões de leitura de eventos e dados de usuários.</span>
 
 <span class="sd">    Returns:</span>
-<span class="sd">        O ``access_token`` a usar nas chamadas à Admin API.</span>
+<span class="sd">        Token de acesso utilizado nas consultas à Admin REST API.</span>
 
 <span class="sd">    Raises:</span>
-<span class="sd">        KeycloakAdminError: Se a autenticação não for concluída.</span>
+<span class="sd">        KeycloakAdminError: Se a autenticação não for concluída</span>
+<span class="sd">            ou a resposta não contiver o token de acesso.</span>
 <span class="sd">    """</span>
     <span class="n">url</span> <span class="o">=</span> <span class="p">(</span>
         <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_url_base</span><span class="p">()</span><span class="si">}</span><span class="s2">/realms/</span><span class="si">{</span><span class="n">settings</span><span class="o">.</span><span class="n">KEYCLOAK_REALM</span><span class="si">}</span><span class="s2">"</span>
@@ -139,8 +144,8 @@
             <span class="n">url</span><span class="p">,</span>
             <span class="n">data</span><span class="o">=</span><span class="p">{</span>
                 <span class="s2">"grant_type"</span><span class="p">:</span> <span class="s2">"client_credentials"</span><span class="p">,</span>
-                <span class="s2">"client_id"</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">KEYCLOAK_CLIENT_ID</span><span class="p">,</span>
-                <span class="s2">"client_secret"</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">KEYCLOAK_CLIENT_SECRET</span><span class="p">,</span>
+                <span class="s2">"client_id"</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">KEYCLOAK_AUDITORIA_CLIENT_ID</span><span class="p">,</span>
+                <span class="s2">"client_secret"</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">KEYCLOAK_AUDITORIA_CLIENT_SECRET</span><span class="p">,</span>
             <span class="p">},</span>
             <span class="n">timeout</span><span class="o">=</span><span class="n">settings</span><span class="o">.</span><span class="n">KEYCLOAK_TIMEOUT</span><span class="p">,</span>
             <span class="n">verify</span><span class="o">=</span><span class="n">settings</span><span class="o">.</span><span class="n">KEYCLOAK_VERIFICAR_SSL</span><span class="p">,</span>
@@ -305,6 +310,57 @@
             <span class="s2">"Resposta de admin events em formato inesperado"</span>
             <span class="s2">" (esperada uma lista)."</span>
         <span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">corpo</span></div>
+
+
+
+<div class="viewcode-block" id="consultar_usuario">
+<a class="viewcode-back" href="../../../../api.html#apps.eventos.clientes.keycloak_admin.consultar_usuario">[documentos]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">consultar_usuario</span><span class="p">(</span>
+    <span class="n">realm</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">usuario_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Consulta os dados atuais de um usuário no Keycloak.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        realm: Realm do Keycloak.</span>
+<span class="sd">        usuario_id: ID interno do usuário no Keycloak.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Representação bruta do usuário ou ``None`` caso ele não exista.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        KeycloakAdminError: Se a consulta não for concluída.</span>
+<span class="sd">    """</span>
+    <span class="n">token</span> <span class="o">=</span> <span class="n">obter_token_acesso</span><span class="p">()</span>
+
+    <span class="n">url</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_url_base</span><span class="p">()</span><span class="si">}</span><span class="s2">/admin/realms/</span><span class="si">{</span><span class="n">realm</span><span class="si">}</span><span class="s2">/users/</span><span class="si">{</span><span class="n">usuario_id</span><span class="si">}</span><span class="s2">"</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">resposta</span> <span class="o">=</span> <span class="n">httpx</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+            <span class="n">url</span><span class="p">,</span>
+            <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">"Authorization"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"Bearer </span><span class="si">{</span><span class="n">token</span><span class="si">}</span><span class="s2">"</span><span class="p">},</span>
+            <span class="n">timeout</span><span class="o">=</span><span class="n">settings</span><span class="o">.</span><span class="n">KEYCLOAK_TIMEOUT</span><span class="p">,</span>
+            <span class="n">verify</span><span class="o">=</span><span class="n">settings</span><span class="o">.</span><span class="n">KEYCLOAK_VERIFICAR_SSL</span><span class="p">,</span>
+        <span class="p">)</span>
+    <span class="k">except</span> <span class="n">httpx</span><span class="o">.</span><span class="n">HTTPError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">KeycloakAdminError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"Falha ao consultar usuário no Keycloak: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+
+    <span class="k">if</span> <span class="n">resposta</span><span class="o">.</span><span class="n">status_code</span> <span class="o">==</span> <span class="mi">404</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+
+    <span class="k">if</span> <span class="n">resposta</span><span class="o">.</span><span class="n">status_code</span> <span class="o">!=</span> <span class="mi">200</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">KeycloakAdminError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"Consulta de usuário recusada: </span><span class="si">{</span><span class="n">resposta</span><span class="o">.</span><span class="n">status_code</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span>
+
+    <span class="n">corpo</span> <span class="o">=</span> <span class="n">resposta</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">corpo</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="n">KeycloakAdminError</span><span class="p">(</span><span class="s2">"Resposta de usuário em formato inesperado."</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="n">corpo</span></div>
 
